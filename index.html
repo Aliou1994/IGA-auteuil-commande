@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IGA AUTEUIL COMMANDE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header>
+    <h1>IGA AUTEUIL COMMANDE</h1>
+    <p>La gestion des commandes, sans papier.</p>
+  </header>
+
+  <main id="app">
+    <section id="login">
+      <h2>Connexion</h2>
+      <p>Bienvenue dans votre espace de gestion des commandes.</p>
+      <input id="email" type="email" placeholder="Adresse courriel">
+      <input id="password" type="password" placeholder="Mot de passe">
+      <button id="loginButton">Se connecter</button>
+      <p id="message"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <h2>Tableau de bord</h2>
+      <p id="welcome"></p>
+      <button id="logoutButton">Déconnexion</button>
+      <div id="content"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>IGA AUTEUIL COMMANDE · Outil interne</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
