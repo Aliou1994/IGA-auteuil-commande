@@ -1,8 +1,56 @@
 // CONFIGURATION SUPABASE
 // Nous ajouterons les vraies informations de connexion ensuite.
 
-const SUPABASE_URL = "TON_URL_SUPABASE";
-const SUPABASE_ANON_KEY = "TA_CLE_ANON_SUPABASE";
+const SUPABASE_URL = "https://swcmrbxfdigijlkeswet.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "CREATE TABLE departments (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name TEXT UNIQUE NOT NULL
+);
+
+INSERT INTO departments (name) VALUES
+('Prêt-à-manger'),
+('Fromage & Charcuterie'),
+('Poissonnerie'),
+('Boulangerie'),
+('Fruits & Légumes'),
+('MITO Sushi'),
+('Service de livraison');
+
+CREATE TABLE orders (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    order_number TEXT UNIQUE NOT NULL,
+    customer_name TEXT NOT NULL,
+    customer_phone TEXT,
+    order_type TEXT NOT NULL CHECK (order_type IN ('pickup', 'delivery')),
+    scheduled_at TIMESTAMPTZ,
+    address TEXT,
+    apartment TEXT,
+    postal_code TEXT,
+    delivery_instructions TEXT,
+    status TEXT DEFAULT 'pending',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE order_items (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    order_id BIGINT REFERENCES orders(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES departments(id),
+    product_name TEXT NOT NULL,
+    quantity NUMERIC NOT NULL CHECK (quantity > 0),
+    notes TEXT
+);
+
+CREATE TABLE order_receipts (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    order_id BIGINT REFERENCES orders(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES departments(id),
+    received_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(order_id, department_id)
+);
+
+CREATE INDEX idx_orders_created_at ON orders(created_at);
+CREATE INDEX idx_order_items_order_id ON order_items(order_id);
+CREATE INDEX idx_receipts_order_id ON order_receipts(order_id);";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
