@@ -1,0 +1,73 @@
+// CONFIGURATION SUPABASE
+// Nous ajouterons les vraies informations de connexion ensuite.
+
+const SUPABASE_URL = "TON_URL_SUPABASE";
+const SUPABASE_ANON_KEY = "TA_CLE_ANON_SUPABASE";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+const loginSection = document.getElementById("login");
+const dashboardSection = document.getElementById("dashboard");
+const message = document.getElementById("message");
+
+document.getElementById("loginButton").addEventListener("click", login);
+
+document.getElementById("logoutButton").addEventListener("click", logout);
+
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    message.textContent = "Veuillez entrer votre courriel et votre mot de passe.";
+    return;
+  }
+
+  message.textContent = "Connexion en cours...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  showDashboard(data.user);
+}
+
+async function showDashboard(user) {
+  loginSection.hidden = true;
+  dashboardSection.hidden = false;
+
+  document.getElementById("welcome").textContent =
+    "Bienvenue dans IGA AUTEUIL COMMANDE : " + user.email;
+
+  document.getElementById("content").innerHTML = `
+    <h3>Votre espace de travail</h3>
+    <p>La connexion est établie.</p>
+    <p>Les espaces des départements seront ajoutés prochainement.</p>
+  `;
+}
+
+async function logout() {
+  await supabaseClient.auth.signOut();
+  dashboardSection.hidden = true;
+  loginSection.hidden = false;
+  message.textContent = "Vous êtes déconnecté.";
+}
+
+// Vérifier si une session existe déjà
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    showDashboard(session.user);
+  } else {
+    dashboardSection.hidden = true;
+    loginSection.hidden = false;
+  }
+});
