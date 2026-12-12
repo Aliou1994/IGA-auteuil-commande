@@ -1,0 +1,76 @@
+-- IGA AUTEUIL COMMANDE
+-- Structure initiale de la base de données
+
+create table if not exists public.departments (
+  id bigint generated always as identity primary key,
+  name text not null unique
+);
+
+insert into public.departments (name)
+values
+  ('Prêt-à-manger'),
+  ('Fromage & Charcuterie'),
+  ('Poissonnerie'),
+  ('Boulangerie'),
+  ('Fruits & Légumes'),
+  ('MITO Sushi'),
+  ('Service de livraison')
+on conflict (name) do nothing;
+
+
+-- Profils des utilisateurs
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text,
+  department_id bigint references public.departments(id),
+  role text not null default 'department'
+);
+
+
+-- Commandes
+create table if not exists public.orders (
+  id bigint generated always as identity primary key,
+  customer_name text not null,
+  customer_phone text,
+  order_type text not null,
+  pickup_date date,
+  pickup_time time,
+  delivery_address text,
+  apartment text,
+  postal_code text,
+  instructions text,
+  status text not null default 'pending',
+  created_at timestamptz not null default now()
+);
+
+
+-- Articles des commandes
+create table if not exists public.order_items (
+  id bigint generated always as identity primary key,
+  order_id bigint not null references public.orders(id) on delete cascade,
+  department_id bigint not null references public.departments(id),
+  product_name text not null,
+  quantity numeric not null default 1,
+  instructions text,
+  status text not null default 'pending'
+);
+
+
+-- Accusés de réception des départements
+create table if not exists public.order_receipts (
+  id bigint generated always as identity primary key,
+  order_id bigint not null references public.orders(id) on delete cascade,
+  department_id bigint not null references public.departments(id),
+  received_by uuid references auth.users(id),
+  received_at timestamptz not null default now(),
+  unique(order_id, department_id)
+);
+
+
+-- Protection initiale : aucune donnée accessible
+-- tant que les règles de sécurité ne sont pas configurées.
+alter table public.departments enable row level security;
+alter table public.profiles enable row level security;
+alter table public.orders enable row level security;
+alter table public.order_items enable row level security;
+alter table public.order_receipts enable row level security;
